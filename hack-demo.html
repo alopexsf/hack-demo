@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cyber Security Mini Hack</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(180deg, #071021 0%, #0d1117 100%);
+            color: #c9d1d9;
+            text-align: center;
+            padding: 30px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            max-width: 420px;
+            width: 100%;
+        }
+        input {
+            padding: 10px;
+            margin: 10px 0;
+            width: calc(100% - 24px);
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.02);
+            color: #e6edf3;
+        }
+        button {
+            padding: 10px 18px;
+            margin-top: 8px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #238636;
+            color: white;
+            font-weight: 600;
+        }
+        .small {
+            font-size: 13px;
+            color: #9aa4b2;
+        }
+        .flag-box {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 6px;
+            display: none;
+            word-break: break-word;
+        }
+        .hint {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #9aa4b2;
+            text-align: left;
+        }
+        a.link {
+            color: #58a6ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🔐 Mini Hack Etkinliği</h1>
+        <p class="small">Telefon ile katılmak için QR kodu tara → sayfa açıldığında amacın parolayı bulmak.</p>
+
+        <input type="password" id="pass" placeholder="Parola girin">
+        <br>
+        <button onclick="login()">Giriş</button>
+
+        <p id="result" class="small"></p>
+
+        <div class="flag-box" id="flag">
+            <strong>⭐ FLAG: CYBER-CTF-2025 ⭐</strong>
+        </div>
+
+        <div class="hint">
+            <strong>İpuçları:</strong>
+            <ul>
+                <li>Sayfanın <em>kaynağını (View Source)</em> veya <em>tarayıcı konsolunu</em> kontrol et.</li>
+                <li>Base64 gibi basit "gizleme" yöntemleri şifre değildir.</li>
+                <li>Cookies ile oynayarak <code>role=admin</code> yapmayı dene.</li>
+            </ul>
+        </div>
+    </div>
+
+<script>
+/* Demo script: öğretici amaçlı. Gerçek uygulamalarda client-side güvenlik yeterli değildir. */
+
+/* -----------------------
+   Method A: password in source (bad practice)
+   ----------------------- */
+const realPass = "cyber123"; // <-- kasıtlı zafiyet: kaynakta açık
+
+/* -----------------------
+   Method B: "encoded" password (not secure)
+   ----------------------- */
+const base64Pass = "Y3liZXIxMjM="; // base64("cyber123")
+
+/* -----------------------
+   Method C: cookie-based role check (tam kontrol backend'de olmalı)
+   ----------------------- */
+document.cookie = "role=user; path=/"; // default role = user
+
+function login() {
+    const userPass = document.getElementById("pass").value;
+
+    if (userPass === realPass) {
+        showSuccess("🎉 Başarılı giriş! Parolayı doğru bildin.");
+        return;
+    }
+
+    // Accept base64 decoded value as alternative (to teach base64 decoding)
+    try {
+        if (userPass === atob(base64Pass)) {
+            showSuccess("🎉 Base64 çözerek buldun!");
+            return;
+        }
+    } catch (e) {
+        // ignore
+    }
+
+    document.getElementById("result").textContent = "⛔ Yanlış parola, tekrar dene!";
+    document.getElementById("flag").style.display = "none";
+}
+
+function showSuccess(msg) {
+    document.getElementById("result").textContent = msg;
+    document.getElementById("flag").style.display = "block";
+}
+
+// Admin cookie kontrolü (katılımcı cookie değeri role=admin yaparsa flag açılır)
+function checkAdmin() {
+    if (document.cookie && document.cookie.indexOf("role=admin") !== -1) {
+        showSuccess("🔓 Admin yetkisiyle açıldı! (cookie manipülasyonu)");
+    }
+}
+
+// sayfa yüklendiğinde kontrol
+checkAdmin();
+</script>
+</body>
+</html>
